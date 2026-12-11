@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA 球隊圖鑑</title>
+<meta name="claude:search" content="NBA 三十支球隊的中文圖鑑網站，每隊一頁，列出先發、替補、總教練與主場。每位球員有頭像、球號、位置、中文譯名、綽號、特長介紹，以及每天更新的上場狀況與近五場表現，另有每場比賽的出賽名單。版面像球隊媒體手冊，用各隊代表色做大色塊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 球隊媒體手冊，熱鬧但好讀，給一般球迷看
+IDEA: 每隊一本會每天更新的名冊，翻開就是先發五人站成一排
+PICTURE: 球隊色大色塊上的球員頭像卡，卡上有今天的狀況燈號
+COLOUR and TYPE: 湖人紫 #552583、金 #FDB927、黑；Noto Sans TC 中文、Oswald 數字
+LAYOUT: 球隊選單、色塊抬頭、教練、先發大卡、替補小卡、出賽名單
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f7f5fb,#0f0a17);--ink:light-dark(#1a1023,#f3eefa);--sub:light-dark(#5d4f6c,#b9aec8);--card:light-dark(#fff,#1b1326);--line:light-dark(#e4def0,#2d2240);--soft:light-dark(#f3eff9,#241a32);--c1:#552583;--c2:#FDB927;--ok:light-dark(#1d7a46,#5fd393);--warn:light-dark(#a15c00,#ffc062);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.en{font-family:Oswald,"Noto Sans TC",sans-serif}
+.lat{font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+nav{background:#111;color:#fff;padding:10px max(5vw,16px)}
+nav .wrap{display:flex;gap:14px;align-items:center}
+nav b{white-space:nowrap;font-size:17px}
+.teams{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.teams a{flex:none;color:#cfc8da;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;border:1px solid #333}
+.teams a.on{background:var(--c2);color:var(--onc2,#1a1023);border-color:var(--c2);font-weight:700}
+.teams a.off{opacity:.45;pointer-events:none}
+.hero{background:var(--c1);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-8vw;top:-20%;width:55vw;height:140%;background:var(--c2);transform:skewX(-14deg)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 6px;font-weight:900}
+.hero .eng{font-size:clamp(18px,2.4vw,26px);color:var(--numc,var(--c2));margin:0 0 18px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:560px}
+.fact{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+.fact small,.fact span{display:block;color:rgba(255,255,255,.8);font-size:13px}
+.fact strong{font-size:18px;line-height:1.3}
+.logo{justify-self:center;width:min(300px,70%);filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
+.coach{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:-30px;position:relative;z-index:2;box-shadow:0 10px 30px rgba(40,10,80,.12)}
+.coach img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top;background:#000;display:block}
+.ini{display:grid;place-items:center;aspect-ratio:1;background:var(--c1);color:var(--numc,var(--c2));font-size:64px;font-family:"Noto Sans TC",sans-serif;font-weight:900}
+.coach div{padding:16px 18px 16px 0}
+.tag{display:inline-block;background:var(--c1);color:#fff;font-size:13px;padding:2px 10px;border-radius:6px;margin-bottom:4px}
+.coach h3{margin:0;font-size:24px}.coach p{margin:6px 0 0;color:var(--sub)}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 4px;line-height:1.1}
+.note{color:var(--sub);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;background:linear-gradient(160deg,var(--c1) 0 55%,color-mix(in srgb,var(--c1),#000 38%) 55%);aspect-ratio:520/380}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pos{position:absolute;left:12px;top:12px;background:var(--c2);color:var(--onc2,#1a1023);font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px}
+.ht{position:absolute;right:12px;top:12px;color:#fff;font-size:14px;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px}
+.no{position:absolute;left:12px;top:40px;font-size:52px;line-height:1;font-weight:700;color:var(--numc,var(--c2));text-shadow:0 3px 12px rgba(0,0,0,.45)}
+.sm .no{font-size:38px}
+.bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bd h3{margin:0;font-size:22px;line-height:1.15}.sm .bd h3{font-size:19px}
+.num{color:light-dark(var(--c1),var(--c2))}
+.bd .e{color:var(--sub);font-size:14px;margin-top:-4px}
+.nick{background:light-dark(#fff6dc,#2a2110);border-left:4px solid var(--c2);padding:6px 10px;border-radius:6px;font-size:14px}
+.nick b{color:light-dark(#7a5300,#FDB927)}
+.skills{display:flex;flex-wrap:wrap;gap:6px}
+.skills span{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--c1);color:light-dark(var(--c1),#d4b8ff)}
+.bd p{margin:0;font-size:15px}
+.live{margin-top:auto;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;display:grid;gap:6px}
+.st{display:flex;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
+.st i{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.st.w i{background:var(--warn)}.st.b i{background:var(--bad)}
+.st small{font-weight:400;color:var(--sub)}
+.lg{color:var(--sub);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px}
+.stats div{background:var(--card);border-radius:8px;padding:4px 2px}
+.stats b{display:block;font-family:Oswald,sans-serif;font-size:19px;line-height:1.2}
+.stats small{font-size:13px;color:var(--sub)}
+.games{display:grid;gap:12px}
+.game{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px}
+.gh{display:flex;flex-direction:column;gap:2px}
+.gh .d{font-family:Oswald,sans-serif;font-size:18px}
+.res{font-weight:700}.res.W{color:var(--ok)}.res.L{color:var(--bad)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;font-size:14px;padding:3px 0}
+.row>span{color:var(--sub)}
+.ppl{display:flex;flex-wrap:wrap;gap:4px 12px}
+.ppl em{font-style:normal;color:var(--sub);font-size:13px}
+.more{margin-top:14px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--c1);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.more:focus-visible,.teams a:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+footer{color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.logo{width:150px;order:-1;justify-self:start}.hero::after{width:70vw;top:-40%;height:70%;right:-30vw}.coach{grid-template-columns:110px minmax(0,1fr)}.coach h3{font-size:20px}.game{grid-template-columns:1fr;gap:8px}.gh{flex-direction:row;flex-wrap:wrap;gap:4px 12px;align-items:baseline}}
+@media(max-width:420px){.facts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>NBA 球隊圖鑑</b><div class="teams" id="teams"></div></div></nav>
+<main id="app"><p class="band">載入中…</p></main>
+<footer class="band"><div class="wrap">上場狀況、近期表現、出賽名單與戰績每天自動更新，來源 ESPN。球員照片與隊徽來源 ESPN。中文譯名採台灣常見寫法。</div></footer>
+<script>
+{
+const TEAMS=[["lakers","湖人"],["celtics","塞爾提克"],["warriors","勇士"],["knicks","尼克"],["nuggets","金塊"],["thunder","雷霆"],["bucks","公鹿"],["76ers","76人"],["heat","熱火"],["cavaliers","騎士"],["mavericks","獨行俠"],["suns","太陽"],["clippers","快艇"],["timberwolves","灰狼"],["grizzlies","灰熊"],["kings","國王"],["pelicans","鵜鶘"],["rockets","火箭"],["spurs","馬刺"],["jazz","爵士"],["blazers","拓荒者"],["magic","魔術"],["pacers","溜馬"],["hawks","老鷹"],["bulls","公牛"],["raptors","暴龍"],["nets","籃網"],["hornets","黃蜂"],["pistons","活塞"],["wizards","巫師"]];
+const OPP={ATL:"老鷹",BOS:"塞爾提克",BKN:"籃網",CHA:"黃蜂",CHI:"公牛",CLE:"騎士",DAL:"獨行俠",DEN:"金塊",DET:"活塞",GS:"勇士",HOU:"火箭",IND:"溜馬",LAC:"快艇",LAL:"湖人",MEM:"灰熊",MIA:"熱火",MIL:"公鹿",MIN:"灰狼",NO:"鵜鶘",NY:"尼克",OKC:"雷霆",ORL:"魔術",PHI:"76人",PHX:"太陽",POR:"拓荒者",SAC:"國王",SA:"馬刺",TOR:"暴龍",UTAH:"爵士",WSH:"巫師"};
+const POS={G:"後衛",F:"前鋒",C:"中鋒"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const cr=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((m,n)=>m-n);return(y+.05)/(x+.05)};
+const cm=h=>{const m=/(\d+)'\s*(\d+)/.exec(h||"");return m?Math.round((+m[1]*12+ +m[2])*2.54)+" cm":""};
+const nav=document.getElementById("teams"),app=document.getElementById("app");
+const LIVE={},CT={};let showAll=false;
+const KEYS=TEAMS.map(x=>x[0]);
+async function getj(u){try{const r=await fetch(u,{cache:"no-store"});return r.ok?await r.json():null}catch(e){return null}}
+async function load(k){if(!(k in LIVE))LIVE[k]=await getj("data/"+k+".json");return LIVE[k]}
+async function content(k){if(!(k in CT))CT[k]=await getj("content/"+k+".json");return CT[k]}
+const PHS={};let PH={};
+async function photos(k){if(!(k in PHS))PHS[k]=await getj("photos/"+k+".json")||{};return PHS[k]}
+function live(d){
+ if(!d)return `<div class="live"><span class="lg">今日數據暫時讀不到</span></div>`;
+ const cls=d.status==="健康"?"":(d.status==="傷停"||d.status==="禁賽"||d.status==="可能缺陣")?"b":"w";
+ const lab=d.status==="健康"?"健康可出賽":d.status;
+ const r=d.recent||{};
+ const st=r.gp?`<div class="stats"><div><b>${esc(r.pts)}</b><small>得分</small></div><div><b>${esc(r.reb)}</b><small>籃板</small></div><div><b>${esc(r.ast)}</b><small>助攻</small></div><div><b>${esc(r.min)}</b><small>分鐘</small></div></div>`:"";
+ return `<div class="live"><div class="st ${cls}"><i></i>${esc(lab)}${d.note?` <small>${esc(d.note)}</small>`:""}</div>
+  <div class="lg">上一場：${esc(d.lastGame||"—")}</div>
+  <div class="lg">近 ${esc(r.of||5)} 場：出賽 ${esc(r.gp||0)} 場${r.gp?`，場均三分 ${esc(r["3pm"])} 顆`:""}</div>${st}</div>`;
+}
+function card(id,t,L){
+ const p=t.p[id]||{},d=L&&L.players[id];
+ const no=d?d.no:"",pos=p.pos||(d&&POS[d.pos])||"",ht=d?cm(d.ht):"";
+ const zh=p.zh||(d&&d.name)||id,en=p.en||(d&&d.name)||"";
+ return `<article class="card"><div class="ph">${PH[id]?`<img src="${esc(PH[id])}" alt="${esc(zh)}">`:""}<span class="pos">${esc(pos)}</span>${ht?`<span class="ht en">${esc(ht)}</span>`:""}${no?`<span class="no en">#${esc(no)}</span>`:""}</div>
+ <div class="bd"><h3>${no?`<span class="en num">#${esc(no)}</span> `:""}${esc(zh)}</h3><div class="e lat">${esc(en)}</div>
+ ${p.nick&&p.nick!=="—"?`<div class="nick"><b>綽號</b>　${esc(p.nick)}</div>`:""}
+ ${p.skills?`<div class="skills">${p.skills.map(s=>`<span>${esc(s)}</span>`).join("")}</div>`:""}
+ ${p.text?`<p>${esc(p.text)}</p>`:""}${live(d)}</div></article>`;
+}
+function games(t,L){
+ if(!L||!L.games.length)return `<p class="note">尚無比賽紀錄。</p>`;
+ const nm=a=>esc((t.p[a[0]]||{}).zh||a[1]);
+ const list=showAll?L.games:L.games.slice(0,8);
+ return `<div class="games">${list.map(g=>`<div class="game"><div class="gh"><span class="d">${esc(g.date)}</span><span>${g.ha==="home"?"主場 vs":"客場 @"} ${esc(OPP[g.opp]||g.opp)}</span><span class="res ${g.win?"W":"L"}">${g.win?"勝":"負"} <span class="en">${esc(g.score)}</span></span></div>
+  <div><div class="row"><span>先發</span><div class="ppl">${g.starters.map(a=>`<span>${nm(a)} <em>${esc(a[3])} 分</em></span>`).join("")}</div></div>
+  <div class="row"><span>替補上場</span><div class="ppl">${g.bench.map(a=>`<span>${nm(a)} <em>${esc(a[3])} 分</em></span>`).join("")||"—"}</div></div>
+  ${g.dnp.length?`<div class="row"><span>未上場</span><div class="ppl">${g.dnp.map(a=>`<span>${nm(a)} <em>${esc(a[2])}</em></span>`).join("")}</div></div>`:""}</div></div>`).join("")}</div>
+  ${L.games.length>8?`<button class="more" id="more">${showAll?"只看最近 8 場":"顯示全部 "+L.games.length+" 場"}</button>`:""}`;
+}
+async function render(){
+ const h=location.hash.slice(1),key=KEYS.includes(h)?h:"lakers";
+ nav.innerHTML=TEAMS.map(([k,n])=>`<a href="#${k}" class="${k===key?"on":""}">${n}</a>`).join("");
+ nav.querySelector(".on")?.scrollIntoView({block:"nearest",inline:"center"});
+ const [t,L,P]=await Promise.all([content(key),load(key),photos(key)]);PH=P;
+ if(!t){app.innerHTML=`<p class="band">這一隊的資料暫時讀不到，請稍後再試。</p>`;return}
+ const R=document.documentElement.style,[c1,c2]=t.colors;R.setProperty("--c1",c1);R.setProperty("--c2",c2);
+ R.setProperty("--onc2",cr(c2,"#ffffff")>cr(c2,"#1a1023")?"#ffffff":"#1a1023");R.setProperty("--numc",cr(c2,c1)<3?"#ffffff":c2);
+ const g0=L&&L.games[0],onR=id=>!L||L.players[id];
+ let st=g0?g0.starters.map(a=>a[0]).filter(onR):[];const fill=g0&&st.length<5;
+ if(st.length<5)st=st.concat(t.starters.filter(id=>onR(id)&&!st.includes(id))).slice(0,5);
+ const stNote=g0?`${esc(g0.date)} ${g0.ha==="home"?"主場 vs":"客場 @"} ${esc(OPP[g0.opp]||g0.opp)} 的實際先發${fill?"（已離隊的先發由新到球員遞補）":""}，每天比賽後自動換成最新一場`:"主力先發陣容";
+ const extra=L?Object.keys(L.players).filter(id=>!t.starters.includes(id)&&!t.bench.includes(id)):[];
+ const bench=t.starters.concat(t.bench.filter(onR),extra).filter((id,i,a)=>onR(id)&&!st.includes(id)&&a.indexOf(id)===i);
+ app.innerHTML=`
+ <section class="hero band"><div class="wrap"><div>
+  <h1>${esc(t.zh)}</h1><p class="eng en">${esc(t.en)}・${esc(t.conf)}</p>
+  <div class="facts">
+   <div class="fact"><small>主場</small><strong>${esc(t.arena.zh)}</strong><span class="lat">${esc(t.arena.en)}</span><span>${esc(t.arena.note)}</span></div>
+   <div class="fact"><small>總教練</small><strong>${esc(t.coach.zh)}</strong><span class="lat">${esc(t.coach.en)}</span></div>
+   <div class="fact"><small>本季戰績</small><strong>${esc(L?L.record:"—")}</strong>${L?`<span>更新於 ${esc(L.updated)}</span>`:""}</div>
+   <div class="fact"><small>隊史</small><strong>${esc(t.titles)}</strong></div>
+  </div></div><img class="logo" src="${esc(t.logo||PH.logo||"")}" alt="${esc(t.zh)}隊徽"></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><div class="coach">${t.coach.img?`<img src="${esc(t.coach.img)}" alt="${esc(t.coach.zh)}">`:`<span class="ini en">${esc(t.coach.zh.slice(0,1))}</span>`}<div>
+  <span class="tag">總教練</span><h3>${esc(t.coach.zh)} <span class="lat" style="color:var(--sub);font-weight:500">${esc(t.coach.en)}</span></h3><p>${esc(t.coach.note)}</p></div></div></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><h2>先發五人</h2><p class="note">${stNote}</p>
+  <div class="grid">${st.map(id=>card(id,t,L)).join("")}</div></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><h2>替補球員</h2><p class="note">依輪替順序排列${t.twoway?"，最後 "+t.twoway+" 位為雙向合約球員":""}</p>
+  <div class="grid sm">${bench.map(id=>card(id,t,L)).join("")}</div></div></section>
+ <section class="band" style="padding-top:0"><div class="wrap"><h2>每場出賽名單</h2><p class="note">日期為台灣時間；名字旁是該場得分</p>${games(t,L)}</div></section>`;
+ document.title=t.zh+"｜NBA 球隊圖鑑";
+}
+app.addEventListener("click",e=>{if(e.target.id==="more"){showAll=!showAll;render()}});
+window.addEventListener("hashchange",()=>{showAll=false;render().then(()=>scrollTo(0,0))});
+render();
+}
+</script>
+</body>
+</html>
